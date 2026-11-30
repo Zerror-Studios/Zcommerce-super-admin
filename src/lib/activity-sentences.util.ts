@@ -149,6 +149,13 @@ const TEMPLATES: Record<string, Template> = {
   "app.seed_catalog": t("apps", (a) => [a, " refreshed the app catalogue"]),
   "app.reencrypt": t("apps", (a) => [a, " rotated the app keys"]),
   "analytics.rerun_sync": t("apps", (a, s) => [a, " re-ran the Google Analytics sync for ", s]),
+  // Store website layout (PRD-053)
+  "website.settings_updated": t("settings", (a, s) => [a, " changed the website settings of ", s]),
+  "website.section_added": t("settings", (a, s) => [a, " added a homepage section to ", s]),
+  "website.section_updated": t("settings", (a, s) => [a, " changed a homepage section of ", s]),
+  "website.section_deleted": t("settings", (a, s) => [a, " removed a homepage section from ", s]),
+  "website.sections_reordered": t("settings", (a, s) => [a, " reordered the homepage of ", s]),
+  "website.revalidate_secret_rotated": t("settings", (a, s) => [a, " rotated the website webhook secret of ", s]),
   "job.usage_snapshot": t("settings", (a) => [a, " refreshed the usage numbers"]),
   // Support and announcements
   "support_ticket.status": t("support", (a) => [a, " updated a ticket"]),

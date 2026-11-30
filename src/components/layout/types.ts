@@ -9,6 +9,8 @@ export interface NavChild {
   label: string;
   /** Router path (absolute or relative to the layout route, as the project already uses). */
   to: string;
+  /** Not built yet: a small grey "Soon" chip after the label (it still opens its coming-soon page). */
+  soon?: boolean;
 }
 
 export interface NavItem {
@@ -29,6 +31,8 @@ export interface NavItem {
    * or "plain" grey number for totals that need no action (default).
    */
   countTone?: "blue" | "orange" | "plain";
+  /** An AI-led entry: the AI spectrum mark follows the label (navigation spec 14 §1, "Insights ✦"). */
+  ai?: boolean;
 }
 
 export interface Crumb {

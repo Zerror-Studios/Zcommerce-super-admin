@@ -57,6 +57,8 @@ export interface SidebarProps {
   settingsItem?: NavItem;
   /** Muted links in the bottom zone, right after Notifications (admin: Help & learn). */
   bottomItems?: NavItem[];
+  /** Bottom-zone links before Notifications (merchant admin: Inbox, spec 14 §1 "Inbox · Notifications · Settings"). */
+  leadingBottomItems?: NavItem[];
   /** One-line label at the right of the wordmark ("Platform"). Hidden when `store` is set. */
   productLabel?: string;
   /** The store switcher; replaces the wordmark (merchant admin). */
@@ -112,6 +114,15 @@ const rowActive = "bg-nav-active text-nav-fg-strong [&_svg]:text-nav-fg-strong";
 const rowMuted =
   "text-label text-nav-fg-muted [&_svg]:text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg hover:[&_svg]:text-nav-fg";
 
+/** Spec 14 §1: the AI spectrum mark (the gradient AiSpectrumDefs draws) after an AI-led entry's label. */
+function AiMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-3 shrink-0">
+      <path d="M8 .5l1.9 5.6L15.5 8l-5.6 1.9L8 15.5l-1.9-5.6L.5 8l5.6-1.9z" fill="url(#ai-spectrum)" />
+    </svg>
+  );
+}
+
 function WithTooltip({ show, label, children }: { show: boolean; label: string; children: ReactNode }) {
   return show ? (
     <Tooltip content={label} placement="right">
@@ -151,6 +162,7 @@ export function Sidebar({
   secondaryItems = [],
   settingsItem,
   bottomItems = [],
+  leadingBottomItems = [],
   productLabel,
   store,
   productVersion,
@@ -273,8 +285,11 @@ export function Sidebar({
         <NavList items={mainItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
       </nav>
 
-      {/* Bottom zone (v2 §3.1): Notifications, then Settings */}
+      {/* Bottom zone (v2 §3.1): Notifications, then Settings; the merchant admin puts Inbox first (spec 14 §1). */}
       <div className="flex flex-col gap-0.5 pt-2">
+        {leadingBottomItems.length ? (
+          <NavList items={leadingBottomItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
+        ) : null}
         {renderNotifications ? (
           <WithTooltip show={collapsed} label="Notifications">
             {renderNotifications(notificationsRow)}
@@ -523,7 +538,14 @@ function NavEntry({ item, collapsed, isActive, onNavigate, muted }: { item: NavI
             <span className="sr-only">{item.label}</span>
           ) : (
             <>
-              <span className="flex-1 truncate">{item.label}</span>
+              {item.ai ? (
+                <span className="flex min-w-0 flex-1 items-center gap-1">
+                  <span className="truncate">{item.label}</span>
+                  <AiMark />
+                </span>
+              ) : (
+                <span className="flex-1 truncate">{item.label}</span>
+              )}
               {count > 0 ? (
                 tone === "plain" ? (
                   <span className="text-caption font-normal text-nav-fg-muted num">{count}</span>
@@ -571,6 +593,12 @@ function NavEntry({ item, collapsed, isActive, onNavigate, muted }: { item: NavI
                       )}
                     >
                       <span className="truncate">{child.label}</span>
+                      {/* Spec 14 §1.3: features not built yet carry a small grey "Soon" chip. */}
+                      {child.soon ? (
+                        <span className="ml-auto shrink-0 rounded-full bg-nav-kbd px-1.5 text-micro font-medium leading-4 text-nav-kbd-fg">
+                          Soon
+                        </span>
+                      ) : null}
                     </NavLink>
                   </li>
                 );

@@ -1565,3 +1565,100 @@ export interface PlatformPushSubscriptionInput {
   auth: string;
   userAgent: string | null;
 }
+
+// ─── Store website (backend PRD-053 §5.4) ─────────────────────────────────
+
+export const platformWebsiteSectionTypeEnum = {
+  ANNOUNCEMENT: "ANNOUNCEMENT",
+  HERO: "HERO",
+  COLLECTION_SHOWCASE: "COLLECTION_SHOWCASE",
+  FEATURED_PRODUCTS: "FEATURED_PRODUCTS",
+  TILES: "TILES",
+  PROMO: "PROMO",
+  LOOKBOOK: "LOOKBOOK",
+  BLOG: "BLOG",
+  USPS: "USPS",
+  TESTIMONIALS: "TESTIMONIALS",
+} as const;
+
+export type PlatformWebsiteSectionType =
+  (typeof platformWebsiteSectionTypeEnum)[keyof typeof platformWebsiteSectionTypeEnum];
+
+export const platformWebsiteMenuStyleEnum = {
+  DROPDOWN: "DROPDOWN",
+  MEGA: "MEGA",
+} as const;
+
+export type PlatformWebsiteMenuStyle =
+  (typeof platformWebsiteMenuStyleEnum)[keyof typeof platformWebsiteMenuStyleEnum];
+
+/** Only the limits of the section's type are set; the rest are null. */
+export interface PlatformWebsiteSectionLimits {
+  slidesMin: number | null;
+  slidesMax: number | null;
+  products: number | null;
+  tiles: number | null;
+  items: number | null;
+  quotesMin: number | null;
+  quotesMax: number | null;
+  /** BLOG: fixed 3, never sent. */
+  posts: number | null;
+  headingMax: number | null;
+  subTextMax: number | null;
+  textMax: number | null;
+  buttonTextMax: number | null;
+}
+
+/** `PlatformWebsiteSectionLimitsInput`: every key but `posts`. */
+export type PlatformWebsiteSectionLimitsInput = Partial<
+  Record<Exclude<keyof PlatformWebsiteSectionLimits, "posts">, number>
+>;
+
+export interface PlatformHomepageSection {
+  _id: string;
+  position: number;
+  type: PlatformWebsiteSectionType;
+  name: string;
+  limits: PlatformWebsiteSectionLimits;
+  /** A retype would wipe content or a draft (needs `confirmReset`). */
+  hasContent: boolean;
+  edited: boolean;
+}
+
+export interface PlatformWebsitePage {
+  key: string;
+  label: string;
+  path: string;
+}
+
+export interface PlatformWebsiteRoutes {
+  product: string;
+  collection: string;
+  lookbook: string;
+  blogPost: string;
+}
+
+export interface PlatformWebsite {
+  tenantId: string;
+  enabled: boolean;
+  enabledAt: string | null;
+  menuStyle: PlatformWebsiteMenuStyle;
+  pages: PlatformWebsitePage[];
+  routes: PlatformWebsiteRoutes;
+  revalidateUrl: string | null;
+  revalidateSecretSet: boolean;
+  sections: PlatformHomepageSection[];
+  /** Send as `expectedVersion` with the next settings update. */
+  version: number;
+}
+
+export interface PlatformWebsiteSettingsInput {
+  enabled?: boolean;
+  menuStyle?: PlatformWebsiteMenuStyle;
+  /** The full list (replaces the stored one). */
+  pages?: PlatformWebsitePage[];
+  routes?: Partial<PlatformWebsiteRoutes>;
+  /** Empty clears. */
+  revalidateUrl?: string;
+  expectedVersion: number;
+}
