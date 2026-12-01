@@ -2041,15 +2041,15 @@ tr[data-tone="warning"] > td { background: var(--zc-table-row-warning); }
 /* A plain button: white with a thin border and ink text (Marketing channel cards, "Plan with AI"). */
 .zc-btn.zc-btn--plain { background: var(--zc-surface); color: var(--zc-fg); border: 1px solid var(--zc-border); }
 @media (hover: hover) { .zc-btn.zc-btn--plain:hover { background: var(--zc-surface-inset); } }
-/* ---- Documentation guide page (owner, 2026-11-21): one white shell, On this page | the article ---- */
+/* ---- Documentation guide page (owner, 2026-11-21; 2026-12-01: the article | a side panel, no "On this page") ---- */
 .zc-doc-shell {
   display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--zc-border); border-radius: var(--zc-radius-card);
   background: var(--zc-surface); overflow: clip;
 }
-@media (min-width: 1024px) { .zc-doc-shell { grid-template-columns: 232px minmax(0, 1fr); } }
+@media (min-width: 1024px) { .zc-doc-shell { grid-template-columns: minmax(0, 1fr) 320px; } }
 .zc-doc-main { min-width: 0; padding: 32px 20px 40px; }
-@media (min-width: 768px) { .zc-doc-main { padding: 44px 56px 56px; } }
-.zc-doc-article { max-width: 720px; margin: 0 auto; }
+@media (min-width: 768px) { .zc-doc-main { padding: 40px 48px 48px; } }
+.zc-doc-article { max-width: 800px; }
 .zc-doc-title { font: 600 32px/40px var(--zc-font-sans); letter-spacing: -0.022em; color: var(--zc-fg); }
 @media (max-width: 767px) { .zc-doc-title { font-size: 26px; line-height: 34px; } }
 .zc-doc-lead { font: 400 17px/28px var(--zc-font-sans); letter-spacing: -0.01em; color: var(--zc-fg-muted); }
@@ -2078,9 +2078,11 @@ tr[data-tone="warning"] > td { background: var(--zc-table-row-warning); }
 .zc-doc-pager { display: block; min-width: 0; padding: 14px 18px; border: 1px solid var(--zc-border); border-radius: var(--zc-radius-field); outline: none; transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out); }
 .zc-doc-pager:hover { border-color: var(--zc-border-strong); background: var(--zc-surface-muted); }
 .zc-doc-pager:focus-visible { box-shadow: var(--zc-focus-ring-strong); }
-.zc-doc-toc { display: none; border-right: 1px solid var(--zc-divider); }
-@media (min-width: 1024px) { .zc-doc-toc { display: block; } }
-.zc-doc-toc__inner { position: sticky; top: 0; padding: 44px 20px 28px; }
+.zc-doc-aside { border-top: 1px solid var(--zc-divider); background: var(--zc-surface-muted); }
+@media (min-width: 1024px) { .zc-doc-aside { border-top: 0; border-left: 1px solid var(--zc-divider); } }
+.zc-doc-aside__inner { display: flex; flex-direction: column; gap: 28px; padding: 28px 20px; }
+@media (min-width: 768px) { .zc-doc-aside__inner { padding: 28px 48px 40px; } }
+@media (min-width: 1024px) { .zc-doc-aside__inner { position: sticky; top: 0; padding: 40px 24px; } }
 
 /* Sort with its value ("Newest ⌄", Inbox): a white outlined pill like the filter circle beside it. */
 .zc-btn.zc-sort-pill { background: var(--zc-surface); color: var(--zc-fg); border: 1px solid var(--zc-border); }
