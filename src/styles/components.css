@@ -2041,12 +2041,12 @@ tr[data-tone="warning"] > td { background: var(--zc-table-row-warning); }
 /* A plain button: white with a thin border and ink text (Marketing channel cards, "Plan with AI"). */
 .zc-btn.zc-btn--plain { background: var(--zc-surface); color: var(--zc-fg); border: 1px solid var(--zc-border); }
 @media (hover: hover) { .zc-btn.zc-btn--plain:hover { background: var(--zc-surface-inset); } }
-/* ---- Documentation guide page (owner, 2026-11-21): one white shell, the article | On this page ---- */
+/* ---- Documentation guide page (owner, 2026-11-21): one white shell, On this page | the article ---- */
 .zc-doc-shell {
   display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--zc-border); border-radius: var(--zc-radius-card);
   background: var(--zc-surface); overflow: clip;
 }
-@media (min-width: 1024px) { .zc-doc-shell { grid-template-columns: minmax(0, 1fr) 232px; } }
+@media (min-width: 1024px) { .zc-doc-shell { grid-template-columns: 232px minmax(0, 1fr); } }
 .zc-doc-main { min-width: 0; padding: 32px 20px 40px; }
 @media (min-width: 768px) { .zc-doc-main { padding: 44px 56px 56px; } }
 .zc-doc-article { max-width: 720px; margin: 0 auto; }
@@ -2078,7 +2078,7 @@ tr[data-tone="warning"] > td { background: var(--zc-table-row-warning); }
 .zc-doc-pager { display: block; min-width: 0; padding: 14px 18px; border: 1px solid var(--zc-border); border-radius: var(--zc-radius-field); outline: none; transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out); }
 .zc-doc-pager:hover { border-color: var(--zc-border-strong); background: var(--zc-surface-muted); }
 .zc-doc-pager:focus-visible { box-shadow: var(--zc-focus-ring-strong); }
-.zc-doc-toc { display: none; border-left: 1px solid var(--zc-divider); }
+.zc-doc-toc { display: none; border-right: 1px solid var(--zc-divider); }
 @media (min-width: 1024px) { .zc-doc-toc { display: block; } }
 .zc-doc-toc__inner { position: sticky; top: 0; padding: 44px 20px 28px; }
 
