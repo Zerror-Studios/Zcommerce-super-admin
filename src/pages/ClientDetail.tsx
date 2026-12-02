@@ -17,7 +17,6 @@ import { StoreGoLiveCard } from "../components/clients/StoreGoLiveCard";
 import { StoreSetupCard } from "../components/clients/StoreSetupCard";
 import { StoreHistoryCard } from "../components/clients/StoreHistoryCard";
 import { StoreImageGuidelinesCard } from "../components/clients/StoreImageGuidelinesCard";
-import { StoreWebsiteTab } from "../components/clients/StoreWebsiteTab";
 import { StoreLifecycleCard } from "../components/clients/StoreLifecycleCard";
 import { StoreProfileCard } from "../components/clients/StoreProfileCard";
 import { StoreTabsPrefetch } from "../components/clients/StoreTabsPrefetch";
@@ -83,14 +82,15 @@ import {
  * two-pane card live inside them: Profile, Go live and Performance on Overview; History on Activity log; Usage
  * history on AI usage; Analytics (GA4 sync) on Apps; Store details and Lifecycle on Settings.
  */
-type StoreTab = "overview" | "billing" | "team" | "apps" | "website" | "ai" | "activity" | "settings";
+// Owner, 2026-12-02: the Website tab (PRD-053 homepage layout and settings) was removed; stores get the standard
+// homepage sections from the backend and manage homepage and menu content in their own dashboard.
+type StoreTab = "overview" | "billing" | "team" | "apps" | "ai" | "activity" | "settings";
 
 const STORE_TABS: { key: StoreTab; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "billing", label: "Billing" },
   { key: "team", label: "Team" },
   { key: "apps", label: "Apps" },
-  { key: "website", label: "Website" },
   { key: "ai", label: "AI usage" },
   { key: "activity", label: "Activity log" },
   { key: "settings", label: "Settings" },
@@ -602,8 +602,6 @@ export function ClientDetail() {
 
         {active === "apps" ? <StoreAppsTab client={client} /> : null}
 
-        {/* Spec 14 §3.5, PRD-053: the website switch, link paths and the homepage layout (Zerror only). */}
-        {active === "website" ? <StoreWebsiteTab client={client} /> : null}
 
         {active === "ai" ? (
           <>
