@@ -1099,6 +1099,9 @@ body:has([aria-modal="true"]) .zc-askbar-slot { opacity: 0; visibility: hidden; 
    view over the content area (page dimmed 28%); full = the centred full view. Phone: box = bottom sheet at 70%,
    full = the whole screen. Only transform and opacity animate; the sizes below snap and the spring morphs them. */
 .zc-ai-scrim { position: fixed; inset: 0; z-index: calc(var(--zc-z-modal) - 1); background: var(--zc-overlay-ai); } /* round 3 B5: one below the box, so the bottom glow sits between them */
+/* Owner, 2026-12-02: the expanded view keeps the box's 3px blur behind it (it only dimmed before). */
+.zc-ai-scrim { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: background-color var(--dur-2) var(--ease-out); }
+@media (prefers-reduced-transparency: reduce) { .zc-ai-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .zc-ai-surface {
   position: fixed;
   z-index: var(--zc-z-modal);

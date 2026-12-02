@@ -123,7 +123,7 @@ export interface AiSheetProps {
   activity?: AiGlowState;
 }
 
-/** Round 3 B1: devices that report little memory skip the blur behind the open box. */
+/** Round 3 B1: devices that report little memory skip the blur behind the open box (and the expanded view). */
 const LOW_MEMORY =
   typeof navigator !== "undefined" && typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory === "number"
     ? ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2
@@ -203,28 +203,20 @@ export function AiSheet({
     <AiGlow open={isOpen} state={activity} />
     <AnimatePresence>
       {/* Round 3 B1 (CHANGED from round 2's undimmed box): the box dims the page 14% with a 3px blur; the menu
-          stays sharp. Presses still go through to the page, which closes the box (below). */}
-      {isOpen && !dimmed ? (
+          stays sharp. Presses still go through to the page, which closes the box (below). Expanded (or on a phone)
+          the same layer becomes the scrim: darker, under the surface, and a press on it closes. Owner, 2026-12-02:
+          one layer for both, so expanding only changes its colour; two layers cross-fading made the blur dip. */}
+      {isOpen ? (
         <motion.div
-          key="zc-ai-dim"
+          key="zc-ai-backdrop"
           aria-hidden
-          className="zc-ai-dim zc-ai-dim--open"
-          data-state="hover"
+          className={dimmed ? "zc-ai-scrim" : "zc-ai-dim zc-ai-dim--open"}
+          data-state={dimmed ? undefined : "hover"}
           style={LOW_MEMORY ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : undefined}
-          initial={{ opacity: reduced ? 0 : 0.5 }}
-          animate={{ opacity: 1, transition: { duration: DUR_3_S } }}
+          initial={{ opacity: dimmed || reduced ? 0 : 0.5 }}
+          animate={{ opacity: 1, transition: { duration: dimmed ? DUR_2_S : DUR_3_S } }}
           exit={{ opacity: 0, transition: { duration: EXIT_S } }}
-        />
-      ) : null}
-      {isOpen && dimmed ? (
-        <motion.div
-          key="zc-ai-scrim"
-          aria-hidden
-          className="zc-ai-scrim"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: DUR_2_S } }}
-          exit={{ opacity: 0, transition: { duration: EXIT_S } }}
-          onClick={onClose}
+          onClick={dimmed ? onClose : undefined}
         />
       ) : null}
       {isOpen ? (

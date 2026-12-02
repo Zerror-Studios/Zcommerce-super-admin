@@ -123,7 +123,10 @@
   transition: opacity 0.2s var(--ease-out);
 }
 .zc-ai-dim[data-state="hover"] { opacity: 1; }
-.zc-ai-dim--open { background: var(--zc-ai-scrim-open); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.zc-ai-dim--open {
+  background: var(--zc-ai-scrim-open); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  transition: opacity 0.2s var(--ease-out), background-color var(--dur-2) var(--ease-out); /* shrinking from the expanded view eases the colour (owner, 2026-12-02) */
+}
 @media (hover: none) { .zc-ai-dim:not(.zc-ai-dim--open) { display: none; } }
 @media (prefers-reduced-transparency: reduce) { .zc-ai-dim--open { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 

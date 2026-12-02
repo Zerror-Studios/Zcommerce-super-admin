@@ -31,6 +31,13 @@
   --zc-channel-whatsapp-from: #F1F2F5; --zc-channel-whatsapp-to: #F1F2F5; --zc-channel-whatsapp-fg: #1F2430;
   --zc-channel-dot: #9AA0AB;           /* neutral source / channel dots */
   --zc-whatsapp: #25D366; /* the WhatsApp mark only */
+  /* WhatsApp chat look for template cards and previews (owner, 2026-12-02): wallpaper, incoming bubble, header. */
+  --zc-wa-wallpaper: #EFEAE2; --zc-wa-bubble: #FFFFFF;
+  --zc-wa-bubble-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); --zc-wa-header: #008069; --zc-wa-header-fg: #FFFFFF;
+  --zc-wa-text: #111B21; --zc-wa-meta: #667781; --zc-wa-link: #027EB5;
+  /* SMS as on a phone's Messages app (owner, 2026-12-02): white screen, grey incoming bubble, light header. */
+  --zc-sms-screen: #FFFFFF; --zc-sms-header: #F6F6F6; --zc-sms-bubble: #E9E9EB; --zc-sms-text: #000000;
+  --zc-sms-meta: #8E8E93; --zc-sms-avatar: #A5A9B4; --zc-sms-avatar-fg: #FFFFFF;
   /* Round 2 §5.8 (CHANGED, Mehak): Marketing overview keeps the board 25 channel gradients on its three channel
      cards ONLY (the one exception to the retired channel colours). White text sits in the darker 0–60% band. */
   --zc-channel-email-gradient: linear-gradient(150deg, #4A0F14 0%, #8E1F26 55%, #C9353C 100%);

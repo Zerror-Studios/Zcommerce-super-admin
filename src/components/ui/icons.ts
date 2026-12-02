@@ -243,6 +243,6 @@ export {
 export { LuLoaderCircle as IconLoading } from "react-icons/lu";
 
 /* Brand logos and the status dot. */
-export { FaAmazon as IconAmazon, FaCircle as IconDot, FaInstagram as IconInstagram } from "react-icons/fa6";
+export { FaAmazon as IconAmazon, FaCircle as IconDot, FaFacebook as IconFacebook, FaInstagram as IconInstagram, FaSquareInstagram as IconInstagramFilled } from "react-icons/fa6";
 /** The filled microphone in the AI inputs (voice input, AiMic.tsx). */
 export { IoMic as IconMic } from "react-icons/io5";
