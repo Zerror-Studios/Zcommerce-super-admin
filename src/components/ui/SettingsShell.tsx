@@ -13,6 +13,10 @@
  *   select on phone; it replaced the circle back button).
  * - One status icon set across settings (round 2 §5.15, <SetupStatusIcon>): empty ring = to do, amber ! = needs
  *   attention, green ✓ = done.
+ * - Owner, 2026-12-03: a section with several pages (`children`) is a dropdown in the menu instead of tabs on the
+ *   page (tabs are easy to miss): its row opens and closes the list (the open section is open), the rows under it
+ *   open each page and the open one is on the grey pill. Below 1024px the select lists those pages under their
+ *   section.
  * The settings search (<SettingsSearch>) finds sections and field labels; picking a field opens its section with
  * `#fieldId` and the shell focuses that field and flashes its label (1.2s).
  */
@@ -39,6 +43,13 @@ import { cx } from "./cx";
 
 type MenuIcon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
+/** One page of a section with several (owner, 2026-12-03: listed under the section, not as tabs). */
+export interface SettingsMenuChild {
+  key: string;
+  label: string;
+  href: string;
+}
+
 export interface SettingsMenuItem {
   key: string;
   label: string;
@@ -46,6 +57,8 @@ export interface SettingsMenuItem {
   icon?: MenuIcon;
   /** One right-aligned meta, e.g. the Store profile completion ("40%"). */
   meta?: ReactNode;
+  /** The section's pages: the row becomes a dropdown with these under it. */
+  children?: SettingsMenuChild[];
 }
 
 export interface SettingsMenuGroup {
@@ -75,6 +88,8 @@ export interface SettingsProgress {
 export interface SettingsShellProps {
   groups: SettingsMenuGroup[];
   activeKey?: string;
+  /** The open page of the active section, when it has `children`. */
+  activeChildKey?: string;
   /** Rows at the bottom of the menu (Log out). */
   footer?: SettingsMenuAction[];
   /**
@@ -130,6 +145,7 @@ const groupLabelClass = "px-3 pb-1.5 pt-3.5 text-micro text-fg-subtle";
 export function SettingsShell({
   groups,
   activeKey,
+  activeChildKey,
   footer = [],
   showList = false,
   title = "Settings",
@@ -143,6 +159,7 @@ export function SettingsShell({
   const isWide = useIsWide();
   const visible = groups.filter((group) => group.items.length > 0);
   const active = visible.flatMap((group) => group.items).find((item) => item.key === activeKey);
+  const activeChild = active?.children?.find((child) => child.key === activeChildKey);
 
   if (showList) {
     return (
@@ -179,7 +196,7 @@ export function SettingsShell({
           </div>
           {search ? <div className="mt-3">{search}</div> : null}
           <div className="custom-scroll -mx-1 mt-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4">
-            <MenuRows groups={visible} activeKey={activeKey} />
+            <MenuRows groups={visible} activeKey={activeKey} activeChildKey={activeChildKey} />
           </div>
           {progress ? <ProgressCard progress={progress} /> : null}
           {footer.length ? <FooterRows footer={footer} className={progress ? "mt-2" : undefined} /> : null}
@@ -194,9 +211,9 @@ export function SettingsShell({
               <div className="min-w-0 flex-1">
                 <SectionSelect
                   groups={visible}
-                  activeKey={activeKey}
+                  activeKey={activeChild ? `${activeKey}/${activeChild.key}` : activeKey}
                   footer={footer}
-                  label={active?.label ?? rest["aria-label"]}
+                  label={active ? (activeChild ? `${active.label} · ${activeChild.label}` : active.label) : rest["aria-label"]}
                   menuLabel={rest["aria-label"]}
                 />
               </div>
@@ -211,9 +228,13 @@ export function SettingsShell({
   );
 }
 
-/** The menu's section rows; ↑↓ moves between rows. */
-function MenuRows({ groups, activeKey }: { groups: SettingsMenuGroup[]; activeKey?: string }) {
+/** The menu's section rows; ↑↓ moves between rows. A section with pages is a dropdown (the open one starts open). */
+function MenuRows({ groups, activeKey, activeChildKey }: { groups: SettingsMenuGroup[]; activeKey?: string; activeChildKey?: string }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  // Sections opened or closed by hand; the active one is open unless closed.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const isOpen = (key: string) => toggled[key] ?? key === activeKey;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const rows = Array.from(listRef.current?.querySelectorAll<HTMLElement>("[data-pane-row]") ?? []);
@@ -233,6 +254,53 @@ function MenuRows({ groups, activeKey }: { groups: SettingsMenuGroup[]; activeKe
             {group.items.map((item) => {
               const isActive = item.key === activeKey;
               const Icon = item.icon;
+              if (item.children?.length) {
+                const open = isOpen(item.key);
+                const listId = `settings-menu-${item.key}`;
+                return (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      data-pane-row
+                      aria-expanded={open}
+                      aria-controls={listId}
+                      onClick={() => {
+                        setToggled((current) => ({ ...current, [item.key]: !open }));
+                        // Opening another section also opens its first page
+                        if (!open && !isActive) navigate(item.children?.[0]?.href ?? item.href);
+                      }}
+                      className={menuRowClass(isActive && !open)}
+                    >
+                      {Icon ? <Icon aria-hidden /> : null}
+                      <span className={cx("min-w-0 flex-1 truncate", isActive && "text-fg")}>{item.label}</span>
+                      {item.meta != null ? <span className="shrink-0">{item.meta}</span> : null}
+                      <IconCaret
+                        aria-hidden
+                        className={cx("!size-3.5 transition-transform duration-fast", open && "rotate-180")}
+                      />
+                    </button>
+                    {open ? (
+                      <ul id={listId} className="mt-0.5 flex flex-col gap-0.5 pl-6.5">
+                        {item.children.map((child) => {
+                          const childActive = isActive && child.key === activeChildKey;
+                          return (
+                            <li key={child.key}>
+                              <Link
+                                to={child.href}
+                                data-pane-row
+                                aria-current={childActive ? "page" : undefined}
+                                className={menuRowClass(childActive)}
+                              >
+                                <span className="min-w-0 flex-1 truncate">{child.label}</span>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              }
               return (
                 <li key={item.key}>
                   <Link to={item.href} data-pane-row aria-current={isActive ? "page" : undefined} className={menuRowClass(isActive)}>
@@ -328,7 +396,16 @@ function SectionSelect({
   menuLabel: string;
 }) {
   const navigate = useNavigate();
-  const items = new Map(groups.flatMap((group) => group.items).map((item) => [item.key, item]));
+  // A section with pages lists its pages (`<section>/<page>` keys) instead of itself
+  const items = new Map<string, { href: string }>(
+    groups.flatMap((group) =>
+      group.items.flatMap((item) =>
+        item.children?.length
+          ? item.children.map((child) => [`${item.key}/${child.key}`, child] as [string, { href: string }])
+          : [[item.key, item] as [string, { href: string }]],
+      ),
+    ),
+  );
   const actions = new Map(footer.map((action) => [action.key, action]));
 
   const sections = groups.map((group, index) => (
@@ -337,13 +414,20 @@ function SectionSelect({
       title={group.label}
       classNames={{ heading: cx(menuSectionClasses.heading, "uppercase tracking-wide"), divider: menuSectionClasses.divider }}
     >
-      {group.items.map((item) => {
+      {group.items.flatMap((item) => {
         const Icon = item.icon;
-        return (
+        if (item.children?.length) {
+          return item.children.map((child) => (
+            <DropdownItem key={`${item.key}/${child.key}`} startContent={Icon ? <Icon aria-hidden /> : undefined} description={item.label}>
+              {child.label}
+            </DropdownItem>
+          ));
+        }
+        return [
           <DropdownItem key={item.key} startContent={Icon ? <Icon aria-hidden /> : undefined} endContent={item.meta}>
             {item.label}
-          </DropdownItem>
-        );
+          </DropdownItem>,
+        ];
       })}
     </DropdownSection>
   ));

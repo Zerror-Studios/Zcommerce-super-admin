@@ -923,7 +923,7 @@ export function StoresTable({ clients, isLoading = false, renderHeader, beforeTa
       case OPEN_KEY: {
         const open = openId === client.id;
         return (
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex items-center justify-end gap-2">
             {/* G18: ⋯ only on row hover or keyboard focus (always on touch screens and while its look is open). */}
             <span
               className={cx(
@@ -948,7 +948,7 @@ export function StoresTable({ clients, isLoading = false, renderHeader, beforeTa
               onKeyDown={(event) => event.stopPropagation()}
               className="rounded-full outline-none focus-visible:shadow-focus-strong"
             >
-              <RowChevron />
+              <RowChevron framed />
             </Link>
           </div>
         );

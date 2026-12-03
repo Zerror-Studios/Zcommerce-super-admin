@@ -159,6 +159,7 @@ export {
   ZcGlobe as IconGlobe,
   ZcPalette as IconColor,
   ZcBrowser as IconTemplate,
+  ZcBrowser as IconWebsite, // the Storefront menu item: a browser window, not a globe (owner, 2026-12-03)
   ZcLayout as IconCollapseSidebar,
   ZcMoon as IconDarkMode,
   ZcSun as IconLightMode,

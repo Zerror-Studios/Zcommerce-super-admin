@@ -1492,6 +1492,21 @@ button.zc-ai-mic:active:not([aria-disabled="true"]) { background: var(--zc-ghost
 .zc-row-chevron--control { border: 0; padding: 0; cursor: pointer; outline: none; text-decoration: none; }
 .zc-row-chevron--control:focus-visible { box-shadow: var(--zc-focus-ring-strong); }
 @media (hover: hover) { .zc-row-chevron--control:hover { background: var(--zc-surface-sunken); color: var(--zc-fg); } }
+/* Framed (table row end, owner 2026-12-03): the same 32px white circle, 1px line and hover as the ⋯ icon button
+   beside it; it lights up when pointed at, not on row hover. Its cell keeps the table's 18px end padding and puts
+   the chevron at the end, so it sits just after the ⋯ instead of against the card edge. */
+.zc-row-chevron--framed {
+  width: var(--zc-icon-btn-sm); height: var(--zc-icon-btn-sm); flex: none;
+  border: 1px solid var(--zc-border); background: var(--zc-surface); color: var(--zc-icon-btn-fg);
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+@media (hover: hover) {
+  tr:hover .zc-row-chevron--framed { background: var(--zc-surface); color: var(--zc-icon-btn-fg); }
+  .zc-row-chevron--framed:hover,
+  tr:hover .zc-row-chevron--framed:hover { background: var(--zc-control-hover-bg); border-color: var(--zc-control-hover-border); color: var(--zc-fg); }
+}
+.zc-row-chevron--framed:active { background: var(--zc-control-pressed-bg); }
+td.zc-dt-chevron-cell { padding-inline: 0 var(--zc-table-cell-px); text-align: end; }
 
 /* ---- Expandable rows (DataTable renderExpanded, board 59): the round toggle and the full-width detail row ---- */
 .zc-row-expand {

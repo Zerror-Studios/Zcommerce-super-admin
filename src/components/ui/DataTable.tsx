@@ -2,7 +2,7 @@
 /**
  * The shared data table (v2 §4.3, §4.4). The toolbar (tabs, search, filter, sort, view switch) and the applied-filter
  * chips sit ABOVE the card, never inside it; the card holds the bulk bar while rows are selected → table →
- * pagination footer. Rows that open something end in a small 30px chevron (`rowChevron`, on by default with
+ * pagination footer. Rows that open something end in a framed 32px chevron, like the ⋯ (`rowChevron`, on by default with
  * `onRowAction`). Server-side paging and sorting: the page passes one page of rows, the total,
  * and handles onSortChange; use useTableUrlState to keep it all in the URL and usePersistentColumns for Columns.
  *
@@ -580,9 +580,9 @@ export function DataTable<T>({
   };
   const renderChevron = (row: T) =>
     onChevronAction ? (
-      <RowChevron onPress={() => onChevronAction(row)} aria-label={chevronLabel?.(row) ?? "Open"} />
+      <RowChevron framed onPress={() => onChevronAction(row)} aria-label={chevronLabel?.(row) ?? "Open"} />
     ) : (
-      <RowChevron />
+      <RowChevron framed />
     );
   const cellContent = (row: T, key: string) =>
     key === CHEVRON_KEY ? (
@@ -913,7 +913,9 @@ export function DataTable<T>({
                 const capped =
                   !isActionsColumn(key) && key !== CHEVRON_KEY && key !== EXPAND_KEY && key !== GUTTER_KEY && !column?.hideLabel;
                 return (
-                  <TableCell className={column?.align === "end" ? "zc-dt-num" : undefined}>
+                  <TableCell
+                    className={key === CHEVRON_KEY ? "zc-dt-chevron-cell" : column?.align === "end" ? "zc-dt-num" : undefined}
+                  >
                     {capped ? (
                       // A runaway value (pasted HTML, a 300-character name) must not stretch the table sideways:
                       // the cell stops at its cap and ends in "…". Real data fits well inside it. Clipped sideways only,

@@ -210,6 +210,8 @@ export interface RowChevronProps {
   onPress?: () => void;
   /** Names the link or button: "Open Kesar & Kin". Required with href / onPress. */
   "aria-label"?: string;
+  /** The table row end: the same 32px white circle with a 1px line as the ⋯ beside it (owner, 2026-12-03). */
+  framed?: boolean;
 }
 
 /**
@@ -217,8 +219,13 @@ export interface RowChevronProps {
  * link). With `href` it is a router link, with `onPress` a button; both keep their press to themselves, so the row
  * action doesn't fire twice.
  */
-export function RowChevron({ className, href, onPress, "aria-label": ariaLabel }: RowChevronProps) {
-  const classes = cx("zc-row-chevron", (href != null || onPress) && "zc-row-chevron--control", className);
+export function RowChevron({ className, href, onPress, "aria-label": ariaLabel, framed }: RowChevronProps) {
+  const classes = cx(
+    "zc-row-chevron",
+    (href != null || onPress) && "zc-row-chevron--control",
+    framed && "zc-row-chevron--framed",
+    className,
+  );
   if (href != null) {
     return (
       <Link to={href} aria-label={ariaLabel} className={classes} {...rowControlProps}>
