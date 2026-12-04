@@ -148,6 +148,7 @@ export {
 } from "./table-styles";
 export { TONES, toneClasses, toneDotClasses, toneTextClasses } from "./tones";
 export type { Tone } from "./tones";
+export { LiveBlue } from "./LiveBlue";
 export * from "./icons";
 
 export {

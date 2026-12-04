@@ -35,7 +35,7 @@ import { cx } from "../ui/cx";
 import { IconButton } from "../ui/IconButton";
 import { AiMicButton, useSpeechInput } from "../ui/AiMic";
 import { IconAdd, IconArrowRight, IconClose, IconMaximize, IconMinimize } from "../ui/icons";
-import { DUR_1_S, DUR_2_S, DUR_3_S, EXIT_S, spring } from "../ui/motion";
+import { DUR_1_S, DUR_2_S, DUR_3_S, EASE_IN, EXIT_S, spring } from "../ui/motion";
 import { useIsPhone } from "../ui/use-media";
 
 /** The line every answer ends with (v2 §3.3, round 2 G3). */
@@ -53,6 +53,31 @@ const DRAG_THRESHOLD = 40;
 const TAP_SLOP_PX = 6;
 /** The content fades in this long after the surface starts to grow (§2: 60ms). */
 const CONTENT_DELAY_S = 0.06;
+/**
+ * Owner, 2026-12-04: the box and the large view never vanish. They leave in 220ms: the content fades first, then the
+ * surface sinks a little, shrinks to 96–97% and fades (the box towards the bar, a phone sheet downwards), and the dim
+ * fades with it. Opening straight into the large view (no bar to grow from) rises in the same way.
+ */
+const SURFACE_EXIT_S = 0.22;
+const CONTENT_EXIT_S = 0.1;
+
+function surfaceMotion(size: AiSheetSize, isPhone: boolean, reduced: boolean) {
+  if (reduced) {
+    return { initial: { opacity: 0 }, exit: { opacity: 0, transition: { duration: EXIT_S } } };
+  }
+  const box = size === "box" && !isPhone;
+  return {
+    // The box grows out of the bar (shared layout), so it only fades in; the rest rise into place.
+    initial: box ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: isPhone ? 40 : 14 },
+    exit: {
+      opacity: 0,
+      scale: box ? 0.96 : 0.97,
+      y: isPhone ? 56 : box ? 20 : 12,
+      transition: { duration: SURFACE_EXIT_S, ease: EASE_IN },
+    },
+  };
+}
+
 /** Corner radii per size, in style (framer-motion corrects radii it animates only when they are inline). */
 const RADIUS = { bar: 26, box: 22, half: 24, full: 28 } as const;
 /** Layers opened from inside the surface (menus, confirm dialogs) never count as "outside". */
@@ -215,7 +240,7 @@ export function AiSheet({
           style={LOW_MEMORY ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : undefined}
           initial={{ opacity: dimmed || reduced ? 0 : 0.5 }}
           animate={{ opacity: 1, transition: { duration: dimmed ? DUR_2_S : DUR_3_S } }}
-          exit={{ opacity: 0, transition: { duration: EXIT_S } }}
+          exit={{ opacity: 0, transition: { duration: reduced ? EXIT_S : SURFACE_EXIT_S, ease: EASE_IN } }}
           onClick={dimmed ? onClose : undefined}
         />
       ) : null}
@@ -229,10 +254,14 @@ export function AiSheet({
           layoutId={AI_SURFACE_LAYOUT_ID}
           className={cx("zc-ai-surface", `zc-ai-surface--${size}`)}
           style={radiusStyle(size, isPhone)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: EXIT_S } }}
-          transition={reduced ? { duration: DUR_1_S } : { layout: spring.layout, opacity: { duration: DUR_1_S } }}
+          initial={surfaceMotion(size, isPhone, reduced).initial}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={surfaceMotion(size, isPhone, reduced).exit}
+          transition={
+            reduced
+              ? { duration: DUR_1_S }
+              : { layout: spring.layout, opacity: { duration: DUR_2_S }, scale: spring.soft, y: spring.soft }
+          }
         >
           <AiSheetContext.Provider value={{ size, isPhone, setSize, close: onClose }}>
             <motion.div
@@ -240,6 +269,7 @@ export function AiSheet({
               className="zc-ai-surface__content"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: reduced ? 0 : CONTENT_DELAY_S, duration: DUR_1_S } }}
+              exit={{ opacity: 0, transition: { duration: CONTENT_EXIT_S, ease: EASE_IN } }}
             >
               {children}
             </motion.div>

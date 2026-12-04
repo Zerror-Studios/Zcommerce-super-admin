@@ -13,6 +13,7 @@
  */
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { LiveBlue } from "./LiveBlue";
 import { Orb } from "./Orb";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -108,6 +109,7 @@ export function HomeHero<V extends string = string>({
 
   return (
     <section className={cx("zc-hero", className)}>
+      <LiveBlue />
       <span aria-hidden className="zc-hero__light zc-hero__light--3" />
       <span aria-hidden className="zc-hero__light zc-hero__light--1" />
       <span aria-hidden className="zc-hero__light zc-hero__light--2" />

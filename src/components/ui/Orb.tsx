@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
+import { LiveBlue } from "./LiveBlue";
 import { mountOrb, type OrbHandle } from "./orb-dots";
 
 export type OrbState = "idle" | "listening" | "thinking" | "working" | "done" | "waiting";
@@ -108,6 +109,7 @@ export interface AiCardProps {
 export function AiCard({ headline, body, actions, eyebrow = "Zcom AI", className }: AiCardProps) {
   return (
     <section className={cx("zc-ai-panel flex flex-col gap-3", className)}>
+      <LiveBlue />
       <div className="flex items-center gap-2 text-micro text-white/80">
         <Orb onDark />
         <span>{eyebrow}</span>

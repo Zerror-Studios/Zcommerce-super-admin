@@ -15,6 +15,7 @@
  */
 import { useCallback, useId, useState, type ReactNode } from "react";
 import { cx } from "./cx";
+import { LiveBlue } from "./LiveBlue";
 import {
   SummaryArtView,
   SummaryChevron,
@@ -176,6 +177,8 @@ export function SummaryPanel({
       className={cx("zc-summary", lite && "zc-summary--lite", collapsed && "zc-summary--collapsed", className)}
       style={{ ["--_cols" as string]: shown.length }}
     >
+      {/* Owner, 2026-12-04: the blue band's lights drift and follow the pointer (the white lite panel stays still) */}
+      {!lite ? <LiveBlue /> : null}
       {!lite ? (
         <button
           type="button"

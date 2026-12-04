@@ -7,10 +7,15 @@
  * count), Settings → one divider → the profile row, whose menu ends with the Zcom version and a What's new link.
  * 240px, or a 72px icon rail when collapsed (labels as tooltips, counts as 8px dots). A chevron opens a section in
  * place; only the open section shows its sub-items, one level deep.
+ * Owner, 2026-12-04: a section with sub-pages is a clear dropdown (the chevron turns from right to down, the list
+ * slides open). One section is open at a time: pressing a closed one opens it and goes to its first page (as before),
+ * closing the other; pressing the open one closes it; the active section opens by itself. The sub-pages are a dot list
+ * indented under the parent's label (the active one: bright dot, highlighted row). On the collapsed rail the icon
+ * opens the same dot list in a menu beside it.
  */
 import { DropdownItem, DropdownSection, DropdownTrigger } from "@heroui/react";
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { cx } from "../ui/cx";
 import { Avatar } from "../ui/Media";
 import { Dropdown, DropdownMenu } from "../ui/Dropdown";
@@ -185,6 +190,14 @@ export function Sidebar({
   const mainItems = [...items, ...secondaryItems];
   // v2 §3.1: Settings sits at the bottom with Notifications, not in the main list.
   const bottomLinks = [...bottomItems, ...(settingsItem ? [settingsItem] : [])];
+  // Owner, 2026-12-04: one section open at a time (an accordion); it starts as the section of the open page.
+  const [openKey, setOpenKey] = useState<string | null>(
+    () =>
+      [...mainItems, ...leadingBottomItems, ...bottomLinks].find((item) =>
+        (item.children ?? []).some((child) => isActive(child.to)),
+      )?.key ?? null,
+  );
+  const accordion = { openKey, onOpenChange: setOpenKey };
 
   const notificationsRow = (
     <button
@@ -282,13 +295,13 @@ export function Sidebar({
 
       {/* Navigation */}
       <nav aria-label="Main" className="no-scrollbar -mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-        <NavList items={mainItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
+        <NavList items={mainItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} {...accordion} />
       </nav>
 
       {/* Bottom zone (v2 §3.1): Notifications, then Settings; the merchant admin puts Inbox first (spec 14 §1). */}
       <div className="flex flex-col gap-0.5 pt-2">
         {leadingBottomItems.length ? (
-          <NavList items={leadingBottomItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
+          <NavList items={leadingBottomItems} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} {...accordion} />
         ) : null}
         {renderNotifications ? (
           <WithTooltip show={collapsed} label="Notifications">
@@ -296,7 +309,7 @@ export function Sidebar({
           </WithTooltip>
         ) : null}
         {bottomLinks.length ? (
-          <NavList items={bottomLinks} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} />
+          <NavList items={bottomLinks} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} {...accordion} />
         ) : null}
       </div>
 
@@ -478,103 +491,205 @@ interface NavListProps {
   onNavigate?: () => void;
   /** Bottom-zone links: muted grey, 13px. */
   muted?: boolean;
+  /** The one section whose sub-pages are open (an accordion across every list). */
+  openKey: string | null;
+  onOpenChange: (key: string | null) => void;
 }
 
-function NavList({ items, collapsed, isActive, onNavigate, muted = false }: NavListProps) {
+function NavList({ items, collapsed, isActive, onNavigate, muted = false, openKey, onOpenChange }: NavListProps) {
   return (
     <ul className="flex flex-col gap-0.5">
       {items.map((item) => (
         <li key={item.key}>
-          <NavEntry item={item} collapsed={collapsed} isActive={isActive} onNavigate={onNavigate} muted={muted} />
+          <NavEntry
+            item={item}
+            collapsed={collapsed}
+            isActive={isActive}
+            onNavigate={onNavigate}
+            muted={muted}
+            openKey={openKey}
+            onOpenChange={onOpenChange}
+          />
         </li>
       ))}
     </ul>
   );
 }
 
-function NavEntry({ item, collapsed, isActive, onNavigate, muted }: { item: NavItem } & Omit<NavListProps, "items">) {
+/** The dot before a sub-page: grey, bright for the open page (owner, 2026-12-04). */
+function SubDot({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        "size-1.5 shrink-0 rounded-full transition-colors duration-fast",
+        active ? "bg-nav-fg-strong" : "bg-nav-icon group-hover/sub:bg-nav-fg-strong",
+      )}
+    />
+  );
+}
+
+function NavEntry({
+  item,
+  collapsed,
+  isActive,
+  onNavigate,
+  muted,
+  openKey,
+  onOpenChange,
+}: { item: NavItem } & Omit<NavListProps, "items">) {
   const Icon = item.icon;
+  const navigate = useNavigate();
   const children = item.children ?? [];
+  const hasChildren = children.length > 0;
   const sectionActive =
     children.some((child) => isActive(child.to)) || (item.to != null && isActive(item.to, item.end));
-  const target = item.to && !children.length ? item.to : (children[0]?.to ?? item.to ?? "#");
+  const target = item.to && !hasChildren ? item.to : (children[0]?.to ?? item.to ?? "#");
   const count = item.count ?? 0;
   const tone = item.countTone ?? "plain";
-  // The active section opens by itself; a click on its row folds it. Leaving the section resets that.
-  const [folded, setFolded] = useState(false);
+  // Owner, 2026-12-04: one section open at a time. A section opens by itself when one of its pages opens (closing
+  // the one that was open); pressing a closed section opens it and goes to its first page, as before; pressing an
+  // open one closes it.
+  const open = hasChildren && openKey === item.key;
   useEffect(() => {
-    if (!sectionActive) setFolded(false);
-  }, [sectionActive]);
-  const open = sectionActive && !folded;
-  const toggles = sectionActive && children.length > 0 && !collapsed;
+    if (sectionActive && hasChildren) onOpenChange(item.key);
+    // onOpenChange is the sidebar's state setter (stable).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionActive, hasChildren, item.key]);
+  const toggleSection = () => {
+    if (open) {
+      onOpenChange(null);
+      return;
+    }
+    onOpenChange(item.key);
+    if (!sectionActive && children[0]) {
+      navigate(children[0].to);
+      onNavigate?.();
+    }
+  };
+  const listId = `nav-sub-${item.key}`;
+
+  const rowClass = cx(
+    rowBase,
+    collapsed && "mx-auto h-10 w-10 justify-center px-0",
+    sectionActive ? rowActive : muted ? rowMuted : rowIdle,
+  );
+  const rowBody = (
+    <>
+      <span className="relative inline-flex">
+        <Icon aria-hidden className="size-4 shrink-0" />
+        {collapsed && count > 0 && tone !== "plain" ? <CountDot tone={tone} /> : null}
+      </span>
+      {collapsed ? (
+        <span className="sr-only">{item.label}</span>
+      ) : (
+        <>
+          {item.ai ? (
+            <span className="flex min-w-0 flex-1 items-center gap-1">
+              <span className="truncate">{item.label}</span>
+              <AiMark />
+            </span>
+          ) : (
+            <span className="flex-1 truncate text-left">{item.label}</span>
+          )}
+          {count > 0 ? (
+            tone === "plain" ? (
+              <span className="text-caption font-normal text-nav-fg-muted num">{count}</span>
+            ) : (
+              <CountPill count={count} tone={tone} />
+            )
+          ) : null}
+          {/* Sections with sub-pages show a 14px chevron: right when closed, turning down when open. */}
+          {hasChildren ? (
+            <IconCaret
+              aria-hidden
+              className={cx("size-3.5 shrink-0 transition-transform duration-base ease-standard", !open && "-rotate-90")}
+            />
+          ) : null}
+        </>
+      )}
+    </>
+  );
+
+  // The collapsed rail: the icon opens the section's dot list in a menu beside it.
+  if (collapsed && hasChildren) {
+    return (
+      <Dropdown placement="right-start" offset={10}>
+        <DropdownTrigger>
+          <button type="button" aria-label={`${item.label} menu`} title={item.label} className={rowClass}>
+            {rowBody}
+          </button>
+        </DropdownTrigger>
+        <DropdownMenu
+          aria-label={item.label}
+          className="min-w-52"
+          selectionMode="none"
+          onAction={(key) => {
+            navigate(String(key));
+            onNavigate?.();
+          }}
+          topContent={<p className="px-2.5 pb-1 pt-1.5 text-caption font-medium text-fg-muted">{item.label}</p>}
+        >
+          {children.map((child) => {
+            const active = isActive(child.to);
+            return (
+              <DropdownItem
+                key={child.to}
+                textValue={child.label}
+                className={cx(active && "bg-surface-muted")}
+                startContent={
+                  <span
+                    aria-hidden
+                    className={cx("size-1.5 shrink-0 rounded-full", active ? "bg-brand" : "bg-fg-subtle")}
+                  />
+                }
+                endContent={child.soon ? <span className="text-micro text-fg-muted">Soon</span> : undefined}
+              >
+                <span className={cx(active ? "font-medium text-fg" : "text-fg-muted")}>{child.label}</span>
+              </DropdownItem>
+            );
+          })}
+        </DropdownMenu>
+      </Dropdown>
+    );
+  }
 
   return (
     <>
       <WithTooltip show={collapsed} label={item.label}>
-        <NavLink
-          to={target}
-          end={item.end}
-          aria-current={sectionActive && !children.length ? "page" : undefined}
-          aria-expanded={toggles ? open : undefined}
-          onClick={(event) => {
-            if (toggles) {
-              event.preventDefault();
-              setFolded((value) => !value);
-              return;
-            }
-            onNavigate?.();
-          }}
-          className={cx(
-            rowBase,
-            collapsed && "mx-auto h-10 w-10 justify-center px-0",
-            sectionActive ? rowActive : muted ? rowMuted : rowIdle,
-          )}
-        >
-          <span className="relative inline-flex">
-            <Icon aria-hidden className="size-4 shrink-0" />
-            {collapsed && count > 0 && tone !== "plain" ? <CountDot tone={tone} /> : null}
-          </span>
-          {collapsed ? (
-            <span className="sr-only">{item.label}</span>
-          ) : (
-            <>
-              {item.ai ? (
-                <span className="flex min-w-0 flex-1 items-center gap-1">
-                  <span className="truncate">{item.label}</span>
-                  <AiMark />
-                </span>
-              ) : (
-                <span className="flex-1 truncate">{item.label}</span>
-              )}
-              {count > 0 ? (
-                tone === "plain" ? (
-                  <span className="text-caption font-normal text-nav-fg-muted num">{count}</span>
-                ) : (
-                  <CountPill count={count} tone={tone} />
-                )
-              ) : null}
-              {/* Sections with sub-pages show a 14px chevron: right when closed, down when open. */}
-              {children.length ? (
-                <IconCaret
-                  aria-hidden
-                  className={cx("size-3.5 shrink-0 transition-transform duration-fast", !open && "-rotate-90")}
-                />
-              ) : null}
-            </>
-          )}
-        </NavLink>
+        {hasChildren ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={toggleSection}
+            className={rowClass}
+          >
+            {rowBody}
+          </button>
+        ) : (
+          <NavLink
+            to={target}
+            end={item.end}
+            aria-current={sectionActive ? "page" : undefined}
+            onClick={() => onNavigate?.()}
+            className={rowClass}
+          >
+            {rowBody}
+          </NavLink>
+        )}
       </WithTooltip>
 
-      {/* Sub-items on the inset panel. They open in place and fade in (v2 §2.4: no height animation). */}
-      {children.length && !collapsed ? (
+      {/* Sub-pages: a dot list under the parent's label that slides open (owner, 2026-12-04). */}
+      {hasChildren && !collapsed ? (
         <div
           className={cx(
-            "grid transition-opacity duration-base ease-standard",
+            "grid transition-[grid-template-rows,opacity] duration-base ease-standard motion-reduce:transition-none",
             open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
           )}
         >
           <div className="min-h-0 overflow-hidden">
-            <ul className="mt-0.5 flex flex-col gap-0.5 rounded-field bg-nav-sub" aria-hidden={!open}>
+            <ul id={listId} className="mt-0.5 flex flex-col gap-0.5 rounded-field bg-nav-sub py-1" aria-hidden={!open}>
               {children.map((child) => {
                 const active = isActive(child.to);
                 return (
@@ -585,13 +700,14 @@ function NavEntry({ item, collapsed, isActive, onNavigate, muted }: { item: NavI
                       aria-current={active ? "page" : undefined}
                       onClick={() => onNavigate?.()}
                       className={cx(
-                        "flex h-7.5 items-center rounded-lg pl-9 pr-2.5 text-label font-medium transition-colors duration-fast",
+                        "group/sub flex h-7.5 items-center gap-2.5 rounded-lg pl-4 pr-2.5 text-label font-medium transition-colors duration-fast",
                         focusRing,
                         active
                           ? "bg-nav-sub-active text-nav-fg-strong"
                           : "text-nav-fg-muted hover:bg-nav-sub-hover hover:text-nav-fg-strong",
                       )}
                     >
+                      <SubDot active={active} />
                       <span className="truncate">{child.label}</span>
                       {/* Spec 14 §1.3: features not built yet carry a small grey "Soon" chip. */}
                       {child.soon ? (
